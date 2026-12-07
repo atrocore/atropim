@@ -25,10 +25,9 @@ class CategoryChannel extends Relation
         $channelId = $entity->get('channelId');
         $categoryId = $entity->get('categoryId');
 
-        if (empty($options['pseudoTransactionId']) && !empty($options['pseudoTransactionManager'])) {
-
+        if ($this->isChangedViaService($options)) {
             foreach ($this->getEntityManager()->getRepository('Category')->getChildrenRecursivelyArray($categoryId) as $childId) {
-                $options['pseudoTransactionManager']->pushCreateEntityJob('CategoryChannel', ['categoryId' => $childId, 'channelId' => $channelId]);
+                $this->getPendingEntityActionManager()->pushCreateEntity('CategoryChannel', ['categoryId' => $childId, 'channelId' => $channelId]);
             }
         }
         parent::afterSave($entity, $options);
@@ -36,23 +35,32 @@ class CategoryChannel extends Relation
 
     protected function afterRemove(Entity $entity, array $options = [])
     {
-        if (empty($options['pseudoTransactionId']) && !empty($options['pseudoTransactionManager'])) {
+        if ($this->isChangedViaService($options)) {
             $childIds = $this->getEntityManager()->getRepository('Category')->getChildrenRecursivelyArray($entity->get('categoryId'));
 
             $ids = $this->getConnection()->createQueryBuilder()
                 ->select('id')
                 ->from('category_channel')
                 ->where('channel_id = :channelId')
-                ->where('category_id in (:childIds)')
+                ->andWhere('category_id in (:childIds)')
                 ->setParameter('channelId', $entity->get('channelId'))
                 ->setParameter('childIds', $childIds, Mapper::getParameterType($childIds))
                 ->fetchFirstColumn();
 
             foreach ($ids as $id) {
-                $options['pseudoTransactionManager']->pushDeleteEntityJob('CategoryChannel', $id);
+                $this->getPendingEntityActionManager()->pushDeleteEntity('CategoryChannel', $id);
             }
         }
 
         parent::afterRemove($entity, $options);
+    }
+
+    /**
+     * The children categories get the change made via the service, not by a pending entity action or by a direct save
+     * of the repository.
+     */
+    protected function isChangedViaService(array $options): bool
+    {
+        return array_key_exists('pendingEntityActionId', $options) && empty($options['pendingEntityActionId']);
     }
 }
