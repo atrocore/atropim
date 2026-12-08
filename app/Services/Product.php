@@ -60,7 +60,7 @@ class Product extends Hierarchy
 
     public function prepareEntityForOutput(Entity $entity): void
     {
-        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPseudoTransaction()) {
+        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPendingEntityAction()) {
             return;
         }
         // set global main image
@@ -71,7 +71,7 @@ class Product extends Hierarchy
 
     public function setProductMainImage(Entity $entity): void
     {
-        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPseudoTransaction()) {
+        if (!empty($this->getMemoryStorage()->get('importJobId')) || $this->isPendingEntityAction()) {
             return;
         }
 
