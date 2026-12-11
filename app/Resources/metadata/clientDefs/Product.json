@@ -99,6 +99,7 @@
     },
     "associatedItems": {
       "compareRecordsView": "pim:views/product/record/compare/associated-main-product",
+      "compareDerivativeRecordsView": "pim:views/product/record/compare/associated-main-product-derivative",
       "compareInstanceRecordsView": "pim:views/product/record/compare/associated-main-product-instance"
     },
     "classifications": {
