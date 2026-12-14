@@ -25,7 +25,6 @@ class V1Dot15Dot27 extends Base
 
     public function up(): void
     {
-        // 1. Rename productStatus → status in layout_list_item rows linked to Product layouts
         try {
             $this->getDbal()->createQueryBuilder()
                 ->update('layout_list_item', 'li')
@@ -43,7 +42,6 @@ class V1Dot15Dot27 extends Base
         } catch (\Throwable $e) {
         }
 
-        // 2. Rename productStatus → status in layout_row_item rows linked to Product layouts
         try {
             $this->getDbal()->createQueryBuilder()
                 ->update('layout_row_item', 'ri')

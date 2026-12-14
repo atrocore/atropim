@@ -22,7 +22,6 @@ class ProductCategory extends Relation
 {
     protected function beforeSave(Entity $entity, array $options = [])
     {
-        // a new product is put at the end of the category
         if ($entity->isNew() && $entity->get('sorting') === null) {
             $entity->set('sorting', time() - (new \DateTime('2023-01-01'))->getTimestamp());
         }

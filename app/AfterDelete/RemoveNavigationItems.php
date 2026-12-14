@@ -16,9 +16,6 @@ namespace Pim\AfterDelete;
 use Atro\Core\ModuleManager\AbstractAfterDelete;
 use Atro\Core\ModuleManager\Navigation;
 
-/**
- * Removes the entities of the module from the navigation.
- */
 class RemoveNavigationItems extends AbstractAfterDelete
 {
     private const MENU_ITEMS

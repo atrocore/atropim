@@ -16,9 +16,6 @@ use Atro\Core\Dashlets\DashletInterface;
 use Atro\ORM\DB\RDB\Mapper;
 use Doctrine\DBAL\Connection;
 
-/**
- * Counts the products of each status.
- */
 class ProductsByStatus implements DashletInterface
 {
     public function __construct(private readonly Connection $connection)
