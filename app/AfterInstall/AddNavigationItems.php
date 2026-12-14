@@ -16,9 +16,6 @@ namespace Pim\AfterInstall;
 use Atro\Core\ModuleManager\AfterInstallInterface;
 use Atro\Core\ModuleManager\Navigation;
 
-/**
- * Adds the entities of the module to the navigation.
- */
 class AddNavigationItems implements AfterInstallInterface
 {
     private const MENU_ITEMS

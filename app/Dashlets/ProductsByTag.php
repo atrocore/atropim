@@ -16,9 +16,6 @@ use Atro\Core\Dashlets\DashletInterface;
 use Atro\Core\Utils\Metadata;
 use Espo\ORM\EntityManager;
 
-/**
- * Counts the products of each tag.
- */
 class ProductsByTag implements DashletInterface
 {
     public function __construct(

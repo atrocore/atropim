@@ -55,10 +55,6 @@ class CategoryChannel extends Relation
         parent::afterRemove($entity, $options);
     }
 
-    /**
-     * The children categories get the change made via the service, not by a pending entity action or by a direct save
-     * of the repository.
-     */
     protected function isChangedViaService(array $options): bool
     {
         return array_key_exists('pendingEntityActionId', $options) && empty($options['pendingEntityActionId']);

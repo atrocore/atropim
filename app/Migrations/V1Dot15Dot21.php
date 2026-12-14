@@ -38,7 +38,6 @@ class V1Dot15Dot21 extends Base
         try {
             $this->getPDO()->exec($query);
         } catch (\Throwable $e) {
-            // ignore
         }
     }
 }

@@ -16,9 +16,6 @@ namespace Pim\AfterInstall;
 use Atro\Core\ModuleManager\AfterInstallInterface;
 use Atro\Core\Utils\Config;
 
-/**
- * Adds the entities of the module to the global search.
- */
 class AddGlobalSearchEntities implements AfterInstallInterface
 {
     private const SEARCH_ENTITIES

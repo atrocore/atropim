@@ -18,9 +18,6 @@ use Atro\Core\Utils\IdGenerator;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 
-/**
- * Creates the example preview templates.
- */
 class CreateExamplePreviews implements AfterInstallInterface
 {
     public function __construct(private readonly Connection $connection)
