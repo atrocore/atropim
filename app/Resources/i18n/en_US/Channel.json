@@ -4,7 +4,8 @@
     "isActive": "Active",
     "categories": "Categories",
     "code": "Code",
-    "products": "Products"
+    "products": "Products",
+    "languages": "Languages"
   },
   "labels": {
     "unLinkCategoryFromChannel": "Unlink category '%s' from channel '%s'",

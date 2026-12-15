@@ -32,12 +32,18 @@ class ChannelLayout extends AbstractLayoutListener
 
     public function detail(Event $event)
     {
-        if (!$this->isCustomLayout($event) && $this->isRelatedLayout($event)) {
-            $result = $event->getArgument('result');
-            $result[0]['rows'][] = [['name' => 'ProductChannel__isActive'], false];
-
-            $event->setArgument('result',  $result);
+        if ($this->isCustomLayout($event)) {
+            return;
         }
 
+        $result = $event->getArgument('result');
+
+        if ($this->isRelatedLayout($event)) {
+            $result[0]['rows'][] = [['name' => 'ProductChannel__isActive'], false];
+        } else {
+            $result[0]['rows'][] = [['name' => 'languages'], false];
+        }
+
+        $event->setArgument('result', $result);
     }
 }
