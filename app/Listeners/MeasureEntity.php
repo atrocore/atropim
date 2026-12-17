@@ -25,16 +25,26 @@ class MeasureEntity extends AbstractEntityListener
         /** @var Entity $entity */
         $entity = $event->getArgument('entity');
 
-        $conn = $this->getEntityManager()->getConnection();
+        $conn = $this->getEntityManager()->getDbal();
+        $mapper = $this->getEntityManager()->getMapper();
 
-        $attribute = $conn->createQueryBuilder()
-            ->select('t.*')
-            ->from($conn->quoteIdentifier('attribute'), 't')
-            ->where('t.measure_id = :measureId')
-            ->andWhere('t.deleted = :false')
-            ->setParameter('measureId', $entity->get('id'))
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->fetchAssociative();
+        $attribute = null;
+        foreach ($this->getMetadata()->getSubtypesWithField('Attribute', 'measure') as $subtype) {
+            $attribute = $conn->createQueryBuilder()
+                ->select('a.id', 'a.name')
+                ->from($conn->quoteIdentifier($mapper->toDb($subtype)), 's')
+                ->innerJoin('s', $conn->quoteIdentifier('attribute'), 'a', 'a.id = s.id')
+                ->where('s.measure_id = :measureId')
+                ->andWhere('a.deleted = :false')
+                ->setParameter('measureId', $entity->get('id'))
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->setMaxResults(1)
+                ->fetchAssociative();
+
+            if (!empty($attribute)) {
+                break;
+            }
+        }
 
         if (!empty($attribute)) {
             throw new BadRequest(
@@ -45,6 +55,5 @@ class MeasureEntity extends AbstractEntityListener
                 )
             );
         }
-
     }
 }
