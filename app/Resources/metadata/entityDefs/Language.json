@@ -1,0 +1,10 @@
+{
+  "links": {
+    "channels": {
+      "type": "hasMany",
+      "relationName": "ChannelLanguage",
+      "foreign": "languages",
+      "entity": "Channel"
+    }
+  }
+}

@@ -70,6 +70,14 @@
     "classifications": {
       "type": "linkMultiple",
       "noLoad": true
+    },
+    "languages": {
+      "type": "linkMultiple",
+      "layoutListDisabled": true,
+      "layoutListSmallDisabled": true,
+      "layoutDetailSmallDisabled": true,
+      "massUpdateDisabled": true,
+      "importDisabled": true
     }
   },
   "links": {
@@ -107,6 +115,12 @@
       "type": "hasMany",
       "foreign": "channel",
       "entity": "Classification"
+    },
+    "languages": {
+      "type": "hasMany",
+      "relationName": "ChannelLanguage",
+      "foreign": "channels",
+      "entity": "Language"
     }
   },
   "collection": {
