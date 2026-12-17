@@ -15,7 +15,6 @@ namespace Pim\Listeners;
 
 use Atro\Core\EventManager\Event;
 use Doctrine\DBAL\ParameterType;
-use Atro\Core\Exceptions\BadRequest;
 use Espo\ORM\Entity;
 
 class UnitService extends AbstractEntityListener
@@ -25,16 +24,23 @@ class UnitService extends AbstractEntityListener
         /** @var Entity $entity */
         $entity = $event->getArgument('entity');
 
-        $conn = $this->getEntityManager()->getConnection();
+        $conn = $this->getEntityManager()->getDbal();
+        $mapper = $this->getEntityManager()->getMapper();
 
-        $conn->createQueryBuilder()
-            ->update('attribute')
-            ->set('default_unit', ':value')
-            ->where('measure_id = :measureId')
-            ->andWhere('deleted = :false')
-            ->setParameter('value', $entity->get('id'))
-            ->setParameter('measureId', $entity->get('measureId'))
-            ->setParameter('false', false, ParameterType::BOOLEAN)
-            ->executeStatement();
+        foreach ($this->getMetadata()->getSubtypesWithField('Attribute', 'measure') as $subtype) {
+            if (!$this->getMetadata()->isSubtypeFieldSupported($subtype, 'defaultUnit')) {
+                continue;
+            }
+
+            $conn->createQueryBuilder()
+                ->update($conn->quoteIdentifier($mapper->toDb($subtype)))
+                ->set('default_unit', ':value')
+                ->where('measure_id = :measureId')
+                ->andWhere('id IN (SELECT a.id FROM ' . $conn->quoteIdentifier('attribute') . ' a WHERE a.deleted = :false)')
+                ->setParameter('value', $entity->get('id'))
+                ->setParameter('measureId', $entity->get('measureId'))
+                ->setParameter('false', false, ParameterType::BOOLEAN)
+                ->executeStatement();
+        }
     }
 }
