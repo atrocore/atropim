@@ -1,8 +1,5 @@
 {
   "fields": {
     "attributes": "Atributy"
-  },
-  "exceptions": {
-    "measureIsUsedOnAttribute": "Měřítko \"%s\" je použito atributem \"%s\"."
   }
 }

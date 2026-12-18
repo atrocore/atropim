@@ -1,8 +1,5 @@
 {
   "fields": {
     "attributes": "Attributs"
-  },
-  "exceptions": {
-    "measureIsUsedOnAttribute": "La mesure \"%s\" est utilisée par l'attribut \"%s\"."
   }
 }
