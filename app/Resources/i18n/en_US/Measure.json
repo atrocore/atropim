@@ -1,8 +1,5 @@
 {
   "fields": {
     "attributes": "Attributes"
-  },
-  "exceptions": {
-    "measureIsUsedOnAttribute": "The measure '%s' is used by the Attribute '%s'."
   }
 }
