@@ -4,7 +4,8 @@
         "isActive": "Aktív",
         "categories": "Kategóriák",
         "code": "Kód",
-        "products": "Termékek"
+        "products": "Termékek",
+        "languages": "Nyelvek"
     },
     "labels": {
         "unLinkCategoryFromChannel": "A(z) „%s” kategória leválasztása a(z) „%s” csatornáról",
