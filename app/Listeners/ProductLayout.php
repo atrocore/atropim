@@ -58,8 +58,11 @@ class ProductLayout extends AbstractLayoutListener
         if ($relatedEntity === 'Category' && !$this->isCustomLayout($event) && !str_contains(json_encode($result), 'ProductCategory__mainCategory')) {
             $result[0]['rows'][] = [['name' => 'ProductCategory__mainCategory'], false];
         }
-        if ($relatedEntity === 'Product' && !$this->isCustomLayout($event) && in_array($event->getArgument('relationLink'), ['parents', 'children']) && !str_contains(json_encode($result), 'ProductHierarchy__mainChild')) {
-            $result[0]['rows'][] = [['name' => 'ProductHierarchy__mainChild'], false];
+        if ($relatedEntity === 'Product' && !$this->isCustomLayout($event) && in_array($event->getArgument('relationLink'), ['parents', 'children'])) {
+            $field = $this->getMetadata()->get(['scopes', 'Product', 'multiParents']) ? 'ProductHierarchy__mainChild' : 'mainChild';
+            if (!str_contains(json_encode($result), "\"$field\"")) {
+                $result[0]['rows'][] = [['name' => $field], false];
+            }
         }
 
         $event->setArgument('result', $result);

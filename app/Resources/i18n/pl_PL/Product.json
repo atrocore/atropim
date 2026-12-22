@@ -1,5 +1,6 @@
 {
   "fields": {
+    "mainChild": "Wariant główny",
     "product": "Główny produkt",
     "status": "Status",
     "amount": "Kwota",

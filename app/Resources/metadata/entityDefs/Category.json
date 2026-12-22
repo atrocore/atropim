@@ -121,15 +121,6 @@
       "layoutDetailDisabled": true,
       "massUpdateDisabled": true,
       "noLoad": true
-    },
-    "children": {
-      "type": "linkMultiple",
-      "layoutDetailDisabled": true,
-      "noLoad": true
-    },
-    "parents": {
-      "type": "linkMultiple",
-      "view": "views/fields/hierarchy-parents"
     }
   },
   "links": {
@@ -161,26 +152,6 @@
       "entity": "Team",
       "relationName": "EntityTeam",
       "layoutRelationshipsDisabled": true
-    },
-    "children": {
-      "type": "hasMany",
-      "relationName": "CategoryHierarchy",
-      "foreign": "parents",
-      "entity": "Category",
-      "midKeys": [
-        "entityId",
-        "parentId"
-      ]
-    },
-    "parents": {
-      "type": "hasMany",
-      "relationName": "CategoryHierarchy",
-      "foreign": "children",
-      "entity": "Category",
-      "midKeys": [
-        "parentId",
-        "entityId"
-      ]
     },
     "products": {
       "sortField": "sorting",

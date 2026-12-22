@@ -62,6 +62,7 @@
     "removeRelatedRecords": "Opravdu chcete odstranit všechny záznamy vybrané asociace z aktuálního záznamu? Všechny související záznamy zůstanou zachovány."
   },
   "fields": {
+    "mainChild": "Hlavní varianta",
     "mainImage": "Hlavní obrázek",
     "data": "Data",
     "categories": "Kategorie",
