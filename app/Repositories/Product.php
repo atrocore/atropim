@@ -226,23 +226,22 @@ class Product extends Hierarchy
      */
     public function updateSortOrderInCategory(string $categoryId, array $ids): void
     {
-        $idColumn = $this->getTableName() . '_id';
-        $tableName = $this->getTableName() . '_category';
+        $productKey = lcfirst($this->entityName) . 'Id';
+        $repository = $this->getEntityManager()->getRepository($this->entityName . 'Category');
 
-        foreach ($ids as $k => $id) {
-            $sortOrder = (int)$k * 10;
+        $links = [];
+        foreach ($repository->where(['categoryId' => $categoryId, $productKey => $ids])->find() as $link) {
+            $links[$link->get($productKey)] = $link;
+        }
 
-            $this->getConnection()->createQueryBuilder()
-                ->update($tableName, 'pc')
-                ->set('sorting', ':sorting')
-                ->where("pc.$idColumn = :productId")
-                ->andWhere('pc.category_id = :categoryId')
-                ->andWhere('pc.deleted = :false')
-                ->setParameter('sorting', $sortOrder, Mapper::getParameterType($sortOrder))
-                ->setParameter('productId', $id, Mapper::getParameterType($id))
-                ->setParameter('categoryId', $categoryId, Mapper::getParameterType($categoryId))
-                ->setParameter('false', false, Mapper::getParameterType(false))
-                ->executeQuery();
+        foreach (array_values($ids) as $k => $id) {
+            $sortOrder = $k * 10;
+            if (!isset($links[$id]) || $links[$id]->get('sorting') === $sortOrder) {
+                continue;
+            }
+
+            $links[$id]->set('sorting', $sortOrder);
+            $this->getEntityManager()->saveEntity($links[$id]);
         }
     }
 
