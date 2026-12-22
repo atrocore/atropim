@@ -1,5 +1,6 @@
 {
     "fields": {
+        "mainChild": "Fő változat",
         "mainImage": "Főkép",
         "files": "Fájlok",
         "data": "Adatok",

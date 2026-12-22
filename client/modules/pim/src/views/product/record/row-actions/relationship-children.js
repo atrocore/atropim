@@ -13,7 +13,7 @@ Espo.define('pim:views/product/record/row-actions/relationship-children', 'views
 
         getActionList: function () {
             let list = Dep.prototype.getActionList.call(this);
-            let model = this.model.relationModel
+            let model = this.getMetadata().get(['scopes', this.model.name, 'multiParents']) ? this.model.relationModel : this.model;
 
             if (model && !model.get('mainChild') && this.options.acl.edit) {
                 list.unshift({

@@ -15,7 +15,11 @@ Espo.define('pim:views/product/record/panels/children', 'views/record/panels/rel
 
         actionSetAsMainVariant(data) {
             this.notify('Saving...');
-            this.ajaxPutRequest(`${this.model.urlRoot}Hierarchy/${data.id}`, {mainChild: true}).done(entity => {
+            const request = this.getMetadata().get(['scopes', this.model.urlRoot, 'multiParents'])
+                ? this.ajaxPutRequest(`${this.model.urlRoot}Hierarchy/${data.id}`, {mainChild: true})
+                : this.ajaxPatchRequest(`${this.model.urlRoot}/${data.id}`, {mainChild: true});
+
+            request.done(() => {
                 this.notify('Updated', 'success');
                 this.actionRefresh();
             });

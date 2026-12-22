@@ -1,5 +1,6 @@
 {
   "confirm": {
+    "parent": "Category.messages.categoryParentChangeConfirm",
     "parents": "Category.messages.categoryParentChangeConfirm"
   },
   "controller": "pim:controllers/record-tree",
