@@ -66,12 +66,18 @@ class Product extends Hierarchy
 
     public function unlinkProductsFromNonLeafCategories(): void
     {
+        $parentCategoriesIds = $this->getEntityManager()->getRepository('Category')->getIdsWithChildren();
+        if (empty($parentCategoriesIds)) {
+            return;
+        }
+
         $idColumn = $this->getTableName() . '_id';
         $data = $this->getConnection()->createQueryBuilder()
             ->select("$idColumn, category_id")
             ->from($this->getTableName() . '_category')
-            ->where('category_id IN (SELECT DISTINCT parent_id FROM category_hierarchy where deleted=:false)')
+            ->where('category_id IN (:parentCategoriesIds)')
             ->andWhere('deleted = :false')
+            ->setParameter('parentCategoriesIds', $parentCategoriesIds, Mapper::getParameterType($parentCategoriesIds))
             ->setParameter('false', false, Mapper::getParameterType(false))
             ->fetchAllAssociative();
 
@@ -129,6 +135,28 @@ class Product extends Hierarchy
         return Util::toUnderScore(lcfirst($this->entityName));
     }
 
+    protected function afterSave(Entity $entity, array $options = [])
+    {
+        parent::afterSave($entity, $options);
+
+        if (
+            !$this->isMultiParents()
+            && !empty($entity->get('mainChild'))
+            && ($entity->isAttributeChanged('mainChild') || $entity->isAttributeChanged('parentId'))
+        ) {
+            $siblings = $this->where([
+                'parentId'  => $entity->get('parentId'),
+                'mainChild' => true,
+                'id!='      => $entity->get('id')
+            ])->find();
+
+            foreach ($siblings as $sibling) {
+                $sibling->set('mainChild', false);
+                $this->save($sibling);
+            }
+        }
+    }
+
     protected function afterRestore($entity)
     {
         parent::afterRestore($entity);
@@ -144,28 +172,6 @@ class Product extends Hierarchy
             ->setParameter('productId', $entity->get('id'), Mapper::getParameterType($entity->get('id')))
             ->setParameter('true', true, ParameterType::BOOLEAN)
             ->executeStatement();
-    }
-
-    public function getProductsHierarchyMap(array $productIds): array
-    {
-        $res = $this->getConnection()->createQueryBuilder()
-            ->select('t.entity_id, t.parent_id')
-            ->from($this->getConnection()->quoteIdentifier($this->getTableName() . '_hierarchy'), 't')
-            ->where('t.entity_id IN (:ids)')
-            ->andWhere('t.deleted = :false')
-            ->setParameter('ids', $productIds, Mapper::getParameterType($productIds))
-            ->setParameter('false', false, Mapper::getParameterType(false))
-            ->fetchAllAssociative();
-
-        $result = [];
-        foreach ($res as $row) {
-            $result[] = [
-                'childId'   => $row['entity_id'],
-                'parent_id' => $row['parentId']
-            ];
-        }
-
-        return $result;
     }
 
     protected function translate(string $key, string $label, $scope = ''): string

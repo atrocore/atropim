@@ -18,7 +18,6 @@ use Atro\Core\Templates\Repositories\Hierarchy;
 use Atro\ORM\DB\RDB\Mapper;
 use Doctrine\DBAL\ParameterType;
 use Espo\ORM\Entity;
-use Espo\ORM\EntityCollection;
 
 class Category extends Hierarchy
 {
@@ -55,26 +54,20 @@ class Category extends Hierarchy
         return $result;
     }
 
-    protected function getParents(Entity $entity): ?EntityCollection
-    {
-        if (!empty($entity->get('parentsIds'))) {
-            $parents = $this->where(['id' => $entity->get('parentsIds')])->find();
-            $entity->set('parents', $parents);
-            return $parents;
-        }
-
-        return $entity->get('parents');
-    }
-
     public function getParentChannelsIds(string $categoryId): array
     {
+        $parentsIds = $this->getEntitiesParents([$categoryId])[$categoryId] ?? [];
+        if (empty($parentsIds)) {
+            return [];
+        }
+
         $records = $this->getConnection()->createQueryBuilder()
             ->select('cc.channel_id')
             ->from($this->getConnection()->quoteIdentifier('category_channel'), 'cc')
             ->where('cc.deleted = :false')
-            ->andWhere("cc.category_id IN (SELECT c.parent_id FROM {$this->getConnection()->quoteIdentifier('category_hierarchy')} c WHERE c.deleted = :false AND entity_id = :id)")
+            ->andWhere('cc.category_id IN (:parentsIds)')
             ->setParameter('false', false, Mapper::getParameterType(false))
-            ->setParameter('id', $categoryId, Mapper::getParameterType($categoryId))
+            ->setParameter('parentsIds', $parentsIds, Mapper::getParameterType($parentsIds))
             ->fetchAllAssociative();
 
         return array_column($records, 'channel_id');
@@ -92,8 +85,14 @@ class Category extends Hierarchy
             $entity->set('code', null);
         }
 
-        if ($entity->isAttributeChanged('parentsIds') && !empty($entity->isAttributeChanged('parentsIds'))) {
-            $parents = $this->where(['id' => $entity->get('parentsIds')])->find();
+        if ($this->isMultiParents()) {
+            $parentsIds = $entity->isAttributeChanged('parentsIds') ? ($entity->get('parentsIds') ?? []) : [];
+        } else {
+            $parentsIds = $entity->isAttributeChanged('parentId') && !empty($entity->get('parentId')) ? [$entity->get('parentId')] : [];
+        }
+
+        if (!empty($parentsIds)) {
+            $parents = $this->where(['id' => $parentsIds])->find();
             if (!empty($parents) && count($parents) > 0) {
                 if (!$this->getConfig()->get('productCanLinkedWithNonLeafCategories', false)) {
                     foreach ($parents as $parent) {
@@ -119,8 +118,8 @@ class Category extends Hierarchy
     protected function afterSave(Entity $entity, array $options = [])
     {
         // relate parent channels
-        $parents = $entity->get('parents');
-        if ($entity->isNew() && !empty($parents) && count($parents) > 0) {
+        $parents = $entity->isNew() ? $this->getParents($entity) : [];
+        if (!empty($parents) && count($parents) > 0) {
             foreach ($parents as $parent) {
                 if (!empty($parentChannels = $parent->get('channels')) && count($parentChannels) > 0) {
                     foreach ($parentChannels as $parentChannel) {
