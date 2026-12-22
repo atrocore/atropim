@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Pim\SelectManagers;
 
 use Atro\ORM\DB\RDB\Mapper;
-use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Atro\Core\Exceptions\BadRequest;
 use Espo\ORM\IEntity;
@@ -28,17 +27,13 @@ class Category extends AbstractSelectManager
             return;
         }
 
-        $connection = $this->getEntityManager()->getConnection();
-
         $queryConverter = $mapper->getQueryConverter();
 
         $tableAlias = $queryConverter->getMainTableAlias();
         $fieldAlias = $queryConverter->fieldToAlias('childrenCount');
+        $sql = $this->getEntityManager()->getRepository('Category')->getChildrenCountSql($tableAlias);
 
-        $qb->add(
-            'select',
-            ["(SELECT COUNT(c1.id) FROM {$connection->quoteIdentifier('category_hierarchy')}  AS c1 WHERE c1.parent_id={$tableAlias}.id AND c1.deleted=:false) as $fieldAlias"], true
-        );
+        $qb->add('select', ["($sql) as $fieldAlias"], true);
         $qb->setParameter('false', false, Mapper::getParameterType(false));
     }
 
@@ -87,18 +82,13 @@ class Category extends AbstractSelectManager
     protected function boolFilterOnlyRootCategory(array &$result)
     {
         if ($this->hasBoolFilter('onlyRootCategory')) {
-            $connection = $this->getEntityManager()->getConnection();
+            $repository = $this->getEntityManager()->getRepository('Category');
 
-            $childrenIds = $connection->createQueryBuilder()
-                ->select('distinct(entity_id)')
-                ->from('category_hierarchy')
-                ->where('deleted = :false')
-                ->setParameter('false', false, ParameterType::BOOLEAN)
-                ->fetchFirstColumn();
-
-            $result['whereClause'][] = [
-                'id!=' => $childrenIds
-            ];
+            if ($repository->isMultiParents()) {
+                $result['whereClause'][] = ['id!=' => $repository->getIdsWithParent()];
+            } else {
+                $result['whereClause'][] = ['parentId' => null];
+            }
         }
     }
 
@@ -108,17 +98,9 @@ class Category extends AbstractSelectManager
     protected function boolFilterOnlyLeafCategories(array &$result)
     {
         if (!$this->getConfig()->get('productCanLinkedWithNonLeafCategories', false)) {
+            $parentIds = $this->getEntityManager()->getRepository('Category')->getIdsWithChildren();
 
-            $connection = $this->getEntityManager()->getConnection();
-
-            $parentIds = $connection->createQueryBuilder()
-                ->select('distinct(parent_id)')
-                ->from('category_hierarchy')
-                ->where('deleted = :false')
-                ->setParameter('false', false, ParameterType::BOOLEAN)
-                ->fetchFirstColumn();
-
-            if (!empty($parents)) {
+            if (!empty($parentIds)) {
                 $result['whereClause'][] = [
                     'id!=' => $parentIds
                 ];

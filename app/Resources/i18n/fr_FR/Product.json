@@ -1,5 +1,6 @@
 {
   "fields": {
+    "mainChild": "Variante principale",
     "mainImage": "Image principale",
     "files": "Fichiers",
     "data": "Données",

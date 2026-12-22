@@ -1,5 +1,6 @@
 {
   "fields": {
+    "mainChild": "Hauptvariante",
     "products": "Produkte",
     "status": "Status",
     "mainImage": "Hauptbild",

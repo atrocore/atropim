@@ -1,5 +1,6 @@
 {
   "fields": {
+    "mainChild": "Основний варіант",
     "mainImage": "Основне зображення",
     "data": "Дані",
     "categories": "Категорії",
