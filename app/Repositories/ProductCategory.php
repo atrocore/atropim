@@ -62,9 +62,11 @@ class ProductCategory extends Relation
 
     protected function afterSave(Entity $entity, array $options = [])
     {
-        $productField = $this->getRelatedLink('Product');
-        $this->getProductRepository()
-            ->updateProductCategorySortOrder($entity->get($productField . 'Id'), $entity->get('categoryId'));
+        if ($entity->isNew() && $entity->get('sorting') === null) {
+            $productField = $this->getRelatedLink('Product');
+            $this->getProductRepository()
+                ->updateProductCategorySortOrder($entity->get($productField . 'Id'), $entity->get('categoryId'));
+        }
 
         parent::afterSave($entity, $options);
     }
