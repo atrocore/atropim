@@ -172,8 +172,6 @@ class Product extends AbstractSelectManager
         $ids = $this->filterByCategories['ids'];
         $row = $this->filterByCategories['row'];
 
-        $connection = $this->getEntityManager()->getConnection();
-
         $tableAlias = $mapper->getQueryConverter()->getMainTableAlias();
 
         $relTable = Util::toUnderScore(lcfirst($this->getEntityType()).'Category');
@@ -181,18 +179,7 @@ class Product extends AbstractSelectManager
 
         $categoriesIds = [];
         if (in_array($row['type'], ['linkedWith', 'notLinkedWith'])) {
-            foreach ($ids as $id) {
-                $res = $connection->createQueryBuilder()
-                    ->select('c.id')
-                    ->from($connection->quoteIdentifier('category'), 'c')
-                    ->where('c.id= :id OR c.routes LIKE :idLike')
-                    ->andWhere('c.deleted = :false')
-                    ->setParameter('false', false, Mapper::getParameterType(false))
-                    ->setParameter('id', $id)
-                    ->setParameter('idLike', "%|{$id}|%")
-                    ->fetchAllAssociative();
-                $categoriesIds = array_merge($categoriesIds, array_column($res, 'id'));
-            }
+            $categoriesIds = array_values(array_unique(array_merge($ids, array_column($this->getEntityManager()->getRepository('Category')->getDescendantsLinks($ids), 'entity_id'))));
         }
 
         switch ($row['type']) {

@@ -33,7 +33,7 @@ class ProductCategory extends Relation
 
         if ($entity->isAttributeChanged('mainCategory') && !empty($entity->get('mainCategory'))) {
             $res = $this->getConnection()->createQueryBuilder()
-                ->select('pc.id, pc.category_id, c.routes')
+                ->select('pc.id, pc.category_id')
                 ->from(Util::toUnderScore(lcfirst($this->entityName)), 'pc')
                 ->innerJoin('pc', 'category', 'c', 'c.id = pc.category_id AND c.deleted = :false')
                 ->where('pc.deleted = :false')
@@ -47,9 +47,10 @@ class ProductCategory extends Relation
                 ->fetchAllAssociative();
 
             if (!empty($res[0])) {
-                $root = $this->getCategoryRoot($category->get('id'), $category->get('routes'));
+                $paths = $this->getEntityManager()->getRepository('Category')->getParentsPathsByIds(array_merge([$category->get('id')], array_column($res, 'category_id')));
+                $root = $this->getCategoryRoot($category->get('id'), $paths[$category->get('id')]);
                 foreach ($res as $row) {
-                    $rowRoot = $this->getCategoryRoot($row['category_id'], json_decode($row['routes'], true));
+                    $rowRoot = $this->getCategoryRoot($row['category_id'], $paths[$row['category_id']]);
                     if ($root === $rowRoot) {
                         // remove mainCategory from productCategory
                         $pc = $this->get($row['id']);
@@ -64,16 +65,9 @@ class ProductCategory extends Relation
         parent::beforeSave($entity, $options);
     }
 
-    protected function getCategoryRoot(string $id, array $routes): string
+    protected function getCategoryRoot(string $id, array $paths): string
     {
-        foreach ($routes as $route) {
-            $route = explode('|', $route);
-            array_shift($route);
-
-            return array_shift($route);
-        }
-
-        return $id;
+        return $paths[0][0] ?? $id;
     }
 
     protected function getProductRepository(): Product

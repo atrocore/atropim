@@ -30,16 +30,7 @@ class Category extends Hierarchy
         // validation
         $this->isEntity();
 
-        $parentsIds = [];
-        foreach ($this->get('routes') as $route) {
-            $part = explode('|', (string)$route);
-            array_shift($part);
-            array_pop($part);
-
-            $parentsIds = array_merge($parentsIds, $part);
-        }
-
-        return $parentsIds;
+        return $this->getEntityManager()->getRepository('Category')->getParentsRecursivelyArray($this->get('id'));
     }
 
     /**

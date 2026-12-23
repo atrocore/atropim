@@ -21,9 +21,7 @@
         {
           "name": "sortOrder"
         },
-        {
-          "name": "routes"
-        }
+        false
       ],
       [
         {

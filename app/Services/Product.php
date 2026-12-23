@@ -22,7 +22,7 @@ use Espo\ORM\EntityCollection;
 
 class Product extends Hierarchy
 {
-    protected $mandatorySelectAttributeList = ['routes', 'data'];
+    protected $mandatorySelectAttributeList = ['data'];
 
     public function loadPreviewForCollection(EntityCollection $collection): void
     {
