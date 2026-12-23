@@ -111,31 +111,18 @@ class Category extends AbstractSelectManager
     protected function boolFilterLinkedWithProduct(array &$result): void
     {
         if ($this->hasBoolFilter('linkedWithProduct')) {
-            $list = $this
-                ->getEntityManager()
-                ->getRepository('Category')
-                ->select(['id', 'routes'])
+            $repository = $this->getEntityManager()->getRepository('Category');
+            $list = $repository
+                ->select(['id'])
                 ->join('products')
                 ->find()
                 ->toArray();
 
             if ($list) {
-                $ids = [];
+                $ids = array_column($list, 'id');
+                $ids = array_merge($ids, array_column($repository->getAncestorsLinks($ids), 'parent_id'));
 
-                foreach ($list as $category) {
-                    $ids[] = $category['id'];
-                    if (empty($category['routes'])) {
-                        continue;
-                    }
-
-                    $parentCategoriesIds = [];
-                    foreach ($category['routes'] as $route) {
-                        $parentCategoriesIds = array_merge($parentCategoriesIds, explode("|", trim($route, "|")));
-                    }
-                    $ids = array_merge($ids, $parentCategoriesIds);
-                }
-
-                $result['whereClause']['id'] = array_unique($ids);
+                $result['whereClause']['id'] = array_values(array_unique($ids));
             } else {
                 $result['whereClause']['id'] = null;
             }
