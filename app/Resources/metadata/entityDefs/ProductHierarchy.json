@@ -2,7 +2,9 @@
   "fields": {
     "mainChild": {
       "type": "bool",
-      "default": false
+      "default": false,
+      "inheritanceDisabled": true,
+      "duplicateIgnore": true
     }
   }
 }
